@@ -1,0 +1,8 @@
+key:
+- a
+- b
+other:
+- name: x
+  value: 1
+- name: y
+last: z

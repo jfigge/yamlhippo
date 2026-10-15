@@ -1,0 +1,12 @@
+multi word value: plain text with spaces
+continued: this value
+  continues on the next line
+
+  and has a paragraph
+hash_inside: a#b
+url: http://example.com:8080/path
+dash: -not-a-list
+question: ?not-a-key
+colon_inside: a:b
+time: 12:30
+trailing spaces: value   

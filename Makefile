@@ -1,0 +1,140 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  YamlHippo – a YAML viewer that tells you exactly where it broke
+#  Static single-page web app (HTML + CSS + vanilla ES modules, no bundler),
+#  published at hippoherd.com/yamlhippo/ and hosted by the herd's desktop app
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# Recipes stick to POSIX sh and to what GNU make 3.81 (the one macOS ships)
+# understands, so every target runs unchanged on macOS and Linux.
+#
+# YamlHippo has no desktop build of its own: the herd's shared desktop app,
+# in the hippoherd repository, hosts it. See `site` below.
+
+WORKSPACE := $(realpath $(dir $(realpath $(firstword $(MAKEFILE_LIST)))))
+SRC_DIR   := $(WORKSPACE)/src
+DIST_DIR  := $(WORKSPACE)/dist
+BUILD_DIR := $(WORKSPACE)/build
+
+PORT      ?= 8080
+SITE_PORT ?= 8791
+
+# A checkout of jfigge/hippoherd. The app is published at
+# hippoherd.com/yamlhippo/: `make site` copies dist/ into its website/yamlhippo/.
+HIPPOHERD ?= $(WORKSPACE)/../hippoherd
+
+# hippoherd's own page ABOUT YamlHippo lives in the same directory as the
+# app, at website/yamlhippo/about/. It is generated there by hippoherd (`page`
+# in its content/hippos.mjs), so the copy below must leave it alone: an
+# rsync --delete of dist/ would remove it.
+HIPPOHERD_PAGE := /about/
+
+# The official YAML test suite, for `make suite` (not needed by `make check`).
+SUITE_REPO := https://github.com/yaml/yaml-test-suite
+SUITE_REF  := data-2022-01-17
+SUITE_DIR  := $(BUILD_DIR)/yaml-test-suite
+
+NODE_BIN  := $(WORKSPACE)/node_modules/.bin
+HTML      := src/index.html src/docs/index.html
+
+.DEFAULT_GOAL := help
+
+.PHONY: help install serve test lint validate check dist clean fixtures suite screenshots site preview-site
+
+help:
+	@echo ""
+	@echo "  YamlHippo — a YAML viewer that tells you exactly where it broke"
+	@echo ""
+	@echo "  Targets:"
+	@echo "    help          List these targets (the default)"
+	@echo "    install       Install the dev tooling (npm ci): eslint, html-validate, and"
+	@echo "                  the yaml package (the tests' oracle — never shipped)"
+	@echo "    serve         Serve src/ at http://localhost:$(PORT)  (PORT=…)"
+	@echo "    test          Unit tests (node --test, no framework)"
+	@echo "    lint          ESLint over src/js, test and scripts"
+	@echo "    validate      html-validate over the app page and the user guide"
+	@echo "    check         lint + validate + test"
+	@echo "    dist          Copy src/ to dist/, ready to publish (no bundling)"
+	@echo "    clean         Remove dist/ and build/"
+	@echo ""
+	@echo "  Extras:"
+	@echo "    fixtures      Write the large generated fixtures to test/fixtures/large/"
+	@echo "    suite         Run the parser against the official YAML test suite"
+	@echo "                  (fetched into build/ on first use)"
+	@echo "    screenshots   Render the mark's PNG, and drive the app in headless Chrome"
+	@echo "                  for screenshots in build/screenshots/ (needs Chrome)"
+	@echo "    site          Publish: check, then copy the app into a hippoherd"
+	@echo "                  checkout's website/yamlhippo/  (HIPPOHERD=…, default ../hippoherd)"
+	@echo "    preview-site  Serve a hippoherd checkout with this app in it, at"
+	@echo "                  http://localhost:$(SITE_PORT)/  — before running make site"
+	@echo ""
+
+# npm ci only re-runs when the lockfile changes; the touch stops make from
+# re-running it because node_modules/ is older than package-lock.json.
+node_modules: package.json package-lock.json
+	npm ci
+	@touch node_modules
+
+install: node_modules
+
+# scripts/serve.py is `python3 -m http.server` plus Cache-Control: no-store,
+# so a plain reload always runs the modules on disk, never a cached copy.
+serve:
+	python3 scripts/serve.py $(PORT) "$(SRC_DIR)"
+
+test: node_modules
+	node --test test/*.test.js
+
+lint: node_modules
+	"$(NODE_BIN)/eslint" src/js test scripts
+
+validate: node_modules
+	"$(NODE_BIN)/html-validate" $(HTML)
+
+check: lint validate test
+
+dist: clean
+	mkdir -p "$(DIST_DIR)"
+	cp -R "$(SRC_DIR)/." "$(DIST_DIR)/"
+	@echo "dist/ is ready to publish."
+
+clean:
+	rm -rf "$(DIST_DIR)" "$(BUILD_DIR)"
+
+fixtures: node_modules
+	node test/fixtures/generate.js test/fixtures/large
+
+# Fetched once into build/ (git-ignored); test/yaml-suite.test.js skips
+# itself unless YAML_TEST_SUITE points at a checkout.
+suite: node_modules
+	@test -d "$(SUITE_DIR)" || git clone --quiet --depth 1 --branch "$(SUITE_REF)" "$(SUITE_REPO)" "$(SUITE_DIR)"
+	YAML_TEST_SUITE="$(SUITE_DIR)" node --test test/yaml-suite.test.js
+
+screenshots: node_modules
+	node scripts/screenshots.js
+
+# Publish the app to hippoherd.com/yamlhippo/. hippoherd's generator never
+# writes website/yamlhippo/index.html — YamlHippo's entry in its
+# content/hippos.mjs puts the page about it at /yamlhippo/about/ and names
+# /yamlhippo/ as the app — so the copy made here is the only source of the
+# app: --delete keeps it an exact mirror of dist/, except for that page
+# (HIPPOHERD_PAGE, above), and `check` runs first so a red build never reaches
+# the site. Commit and push in hippoherd afterwards; its CI deploys on push.
+#
+# The herd's desktop app: see HippoHerd's brief. Its integration step is
+# still to be agreed, and goes here.
+site: check dist
+	@test -d "$(HIPPOHERD)/website" || { echo "No hippoherd checkout at $(HIPPOHERD) — set HIPPOHERD=…"; exit 1; }
+	mkdir -p "$(HIPPOHERD)/website/yamlhippo"
+	rsync -a --delete --exclude .DS_Store --exclude "$(HIPPOHERD_PAGE)" "$(DIST_DIR)/" "$(HIPPOHERD)/website/yamlhippo/"
+	@echo "Published to $(HIPPOHERD)/website/yamlhippo/ — review, commit and push it in hippoherd."
+
+# The whole hippoherd site with this build of the app in it — the index card,
+# the page about the app, and the app — without touching the hippoherd checkout.
+preview-site: dist
+	@test -d "$(HIPPOHERD)/website" || { echo "No hippoherd checkout at $(HIPPOHERD) — set HIPPOHERD=…"; exit 1; }
+	rm -rf "$(BUILD_DIR)/site"
+	mkdir -p "$(BUILD_DIR)/site"
+	cp -R "$(HIPPOHERD)/website/." "$(BUILD_DIR)/site/"
+	rsync -a --delete --exclude .DS_Store --exclude "$(HIPPOHERD_PAGE)" "$(DIST_DIR)/" "$(BUILD_DIR)/site/yamlhippo/"
+	@echo "hippoherd with this YamlHippo at http://localhost:$(SITE_PORT)/  (app at /yamlhippo/, its page at /yamlhippo$(HIPPOHERD_PAGE))"
+	python3 scripts/serve.py $(SITE_PORT) "$(BUILD_DIR)/site"

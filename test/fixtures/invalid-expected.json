@@ -1,0 +1,98 @@
+{
+  "bad-escape.yaml": {
+    "code": "BAD_ESCAPE",
+    "line": 1,
+    "column": 10,
+    "path": "$.path"
+  },
+  "bad-tag.yaml": {
+    "code": "BAD_TAG",
+    "line": 1,
+    "column": 14,
+    "path": "$.count"
+  },
+  "empty-input.yaml": {
+    "code": "EMPTY_INPUT",
+    "line": 1,
+    "column": 1,
+    "path": "$"
+  },
+  "expected-colon.yaml": {
+    "code": "EXPECTED_COLON",
+    "line": 2,
+    "column": 1,
+    "path": "$"
+  },
+  "expected-entry.yaml": {
+    "code": "EXPECTED_ENTRY",
+    "line": 4,
+    "column": 3,
+    "path": "$.steps[2]"
+  },
+  "expected-key--quote.yaml": {
+    "code": "EXPECTED_KEY",
+    "line": 1,
+    "column": 12,
+    "path": "$"
+  },
+  "expected-key.yaml": {
+    "code": "EXPECTED_KEY",
+    "line": 5,
+    "column": 1,
+    "path": "$"
+  },
+  "indent-mismatch--between.yaml": {
+    "code": "INDENT_MISMATCH",
+    "line": 4,
+    "column": 1,
+    "path": "$.server"
+  },
+  "indent-mismatch--over.yaml": {
+    "code": "INDENT_MISMATCH",
+    "line": 7,
+    "column": 1,
+    "path": "$.spec.containers[0]"
+  },
+  "mapping-value-not-allowed.yaml": {
+    "code": "MAPPING_VALUE_NOT_ALLOWED",
+    "line": 1,
+    "column": 12,
+    "path": "$"
+  },
+  "mismatched-close.yaml": {
+    "code": "MISMATCHED_CLOSE",
+    "line": 1,
+    "column": 12,
+    "path": "$.list"
+  },
+  "reserved-char.yaml": {
+    "code": "RESERVED_CHAR",
+    "line": 1,
+    "column": 8,
+    "path": "$.email"
+  },
+  "tab-indent.yaml": {
+    "code": "TAB_INDENT",
+    "line": 3,
+    "column": 1,
+    "path": "$.jobs.build"
+  },
+  "unclosed-container.yaml": {
+    "code": "UNCLOSED_CONTAINER",
+    "line": 1,
+    "column": 8,
+    "path": "$.ports"
+  },
+  "unknown-alias.yaml": {
+    "code": "UNKNOWN_ALIAS",
+    "line": 3,
+    "column": 10,
+    "path": "$.derived"
+  },
+  "unterminated-string.yaml": {
+    "code": "UNTERMINATED_STRING",
+    "line": 1,
+    "column": 10,
+    "path": "$.message"
+  }
+}

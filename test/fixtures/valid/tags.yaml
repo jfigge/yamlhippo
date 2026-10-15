@@ -1,0 +1,17 @@
+str: !!str 123
+int: !!int "42"
+float: !!float "1.5"
+bool: !!bool "true"
+null: !!null ""
+map: !!map {a: 1}
+seq: !!seq [1]
+nonspecific: ! 12
+custom: !Ref some-resource
+person: !Person
+  name: Ada
+  age: 36
+people:
+  - !Person {name: Grace, age: 45}
+  - !Person
+    name: Alan
+local_handle: !<tag:example.com,2026:thing> value

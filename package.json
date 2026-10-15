@@ -1,0 +1,29 @@
+{
+  "name": "yamlhippo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A YAML viewer that tells you exactly where it broke.",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "author": "Jason Figge",
+  "homepage": "https://hippoherd.com/yamlhippo/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jfigge/yamlhippo.git"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "eslint src/js test scripts",
+    "validate": "html-validate src/index.html src/docs/index.html"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.12.0",
+    "globals": "^17.13.0",
+    "html-validate": "~10.11.3",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,32 @@
+literal: |
+  line one
+  line two
+literal_keep: |+
+  kept
+
+
+literal_strip: |-
+  stripped
+
+folded: >
+  folded
+  text
+
+  new paragraph
+    more indented
+  back
+folded_strip: >-
+  a
+  b
+indicator: |2
+    two extra spaces
+   one extra space
+empty_literal: |
+next: value
+in_list:
+  - |
+    item text
+  - >-
+    folded item
+comment_header: | # a comment
+  text

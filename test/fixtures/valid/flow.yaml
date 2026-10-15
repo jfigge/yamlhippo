@@ -1,0 +1,14 @@
+seq: [1, 2, 3]
+map: {a: 1, b: two, "c": 'three'}
+nested: [[1, 2], {x: [y, z]}, []]
+empty: {}
+multi_line: [
+  one,
+  two,
+  three,
+]
+trailing: {a: 1, b: 2,}
+pairs: [a: 1, b: 2]
+set_like: {a, b}
+url: [http://example.com, a:b]
+json: {"key":"value","n":-1.5e3,"t":true,"z":null}

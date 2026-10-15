@@ -1,0 +1,26 @@
+int: 42
+negative: -17
+positive: +5
+octal: 0o17
+hex: 0x1F
+leading_zero: 007
+float: 3.14
+exp: 6.02e23
+dot: .5
+trailing_dot: 1.
+inf: .inf
+neg_inf: -.Inf
+nan: .NaN
+null_tilde: ~
+null_word: Null
+null_empty:
+bool_true: True
+bool_false: FALSE
+norway: no
+yes_word: yes
+on_word: on
+version: 1.10
+sexagesimal: 1:30
+underscored: 1_000
+big: 12345678901234567890
+string_number: "42"

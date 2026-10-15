@@ -1,0 +1,13 @@
+defaults: &defaults
+  adapter: postgres
+  host: localhost
+development:
+  database: dev
+  settings: *defaults
+list:
+  - &first one
+  - *first
+  - &seq [a, b]
+  - *seq
+"<<": not a merge
+<<: *defaults

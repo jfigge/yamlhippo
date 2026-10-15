@@ -1,0 +1,10 @@
+? explicit key
+: explicit value
+? |
+  block key
+: value
+? [a, b]
+: list key
+1: number key
+true: bool key
+3.0: float key

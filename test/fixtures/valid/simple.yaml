@@ -1,0 +1,11 @@
+name: YamlHippo
+version: 1
+active: true
+owner: null
+tags:
+  - viewer
+  - yaml
+address:
+  street: 1 Main St
+  city: Springfield
+  zip: "01234"

@@ -1,0 +1,16 @@
+double: "tab\there, newline\nhere, quote \" and backslash \\"
+single: 'it''s single'
+unicode: "café \U0001F600 \x41"
+escapes: "\0\a\b\e\f\r\v\/\N\_\L\P"
+folded_double: "first
+  second
+
+  third"
+escaped_break: "no \
+  space"
+single_multi: 'one
+  two'
+empty_double: ""
+empty_single: ''
+hash: "not # a comment"
+colon: "a: b"

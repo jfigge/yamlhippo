@@ -1,0 +1,11 @@
+# leading comment
+a: 1 # trailing
+# between
+b:
+  # inside
+  - x # item
+  - y
+c: "x" # after quoted
+d: |  # header comment
+  text
+# final
