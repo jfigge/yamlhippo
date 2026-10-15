@@ -69,6 +69,20 @@ build step: the browser loads `src/` as it is.
 | `make site` | Publishes: runs `check`, then copies the app into a hippoherd checkout's `website/yamlhippo/` (`HIPPOHERD=…`, default `../hippoherd`) |
 | `make preview-site` | Serves a copy of the hippoherd site with this build of the app in it, before publishing |
 
+## CI
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to
+`main` and on every pull request:
+
+- `make check`, the same gate `make site` runs first;
+- `make suite`, the official YAML test suite;
+- `make dist`, kept as a run artifact for a week: the exact build `make site`
+  would publish.
+
+It has no release job. YamlHippo has no installers of its own. The site is
+deployed by hippoherd's CI when `make site`'s copy is pushed there, and the
+desktop app is ViewHippo, released from hippoherd (see below).
+
 ## Where it runs
 
 At **[hippoherd.com/yamlhippo](https://hippoherd.com/yamlhippo/)**. The

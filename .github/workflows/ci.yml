@@ -1,0 +1,97 @@
+name: CI
+
+# JsonHippo's `check` job, unchanged, plus the official YAML test suite. It
+# runs on every push to main, on pull requests, and by hand.
+#
+# There is no release job here, and that is deliberate. JsonHippo's
+# release.yml built desktop installers, and YamlHippo has none to build:
+#
+#   the site     `make site` copies the app into hippoherd's website/yamlhippo/.
+#                It is committed and pushed there after review, and hippoherd's
+#                deploy-site.yml publishes it to hippoherd.com/yamlhippo/.
+#   the desktop  ViewHippo, the herd's shared desktop app, packages that same
+#                website/yamlhippo/ and is released from hippoherd
+#                (its release.yml). hippoherd's build-versions.mjs gives
+#                YamlHippo's page ViewHippo's releases (RELEASES_FROM).
+#
+# So what CI guards is the gate in front of both: `make site` runs `make check`
+# first, and this workflow keeps main green so that gate never surprises anyone.
+# As in the rest of the herd, nothing here needs to know that hippoherd exists.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+# Least privilege: no job writes to the repository.
+permissions:
+  contents: read
+
+# A newer push to the same ref supersedes the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  # ── The web app's own checks: the same gate `make site` runs ────────────────
+  check:
+    name: Lint, validate & test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: make check
+        run: make check
+
+  # ── The parser against the official YAML test suite ─────────────────────────
+  # This is not part of `make check`, because that would need a network clone
+  # on every local run. Here it costs seconds. `make suite` clones the pinned
+  # data release (SUITE_REF in the Makefile) into build/, so a new suite
+  # release cannot turn main red by itself.
+  suite:
+    name: YAML test suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: make suite
+        run: make suite
+
+  # ── What `make site` would publish ──────────────────────────────────────────
+  # This is the exact dist/ that `make site` copies into hippoherd. It is kept
+  # as a run artifact so a pull request's build can be downloaded and tried
+  # before it is merged and published.
+  dist:
+    name: Build dist/
+    needs: [check, suite]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+
+      - name: make dist
+        run: make dist
+
+      - name: Upload dist/
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: yamlhippo-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
