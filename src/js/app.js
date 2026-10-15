@@ -63,6 +63,7 @@ import { TypesView } from "./types-view.js";
 import { SchemaView } from "./schema-view.js";
 import { DiffView, fixNotice } from "./diff-view.js";
 import { WarningsView } from "./warnings-view.js";
+import { installHippoViewer } from "./viewhippo.js";
 import { copyText, debounce, nextFrame, plural, utf8Length } from "./util.js";
 
 const TYPING_DEBOUNCE_MS = 400;
@@ -257,10 +258,16 @@ class App {
     }
   }
 
+  /** Open a document: the file button, and ViewHippo's load (viewhippo.js). */
   load(text, name) {
     this.dropUndo();
     this.replaceText(text);
-    this.validate({ label: name });
+    return this.validate({ label: name });
+  }
+
+  /** The current text, exactly as it would be saved. */
+  get text() {
+    return this.textView.text;
   }
 
   /** Set the text from code (not typing). Keeps the Undo notice. */
@@ -521,6 +528,22 @@ class App {
 
   // ── Header, tabs and settings ────────────────────────────────────────────
 
+  /** Remember a theme and show it: the header button, and ViewHippo's Appearance menu. */
+  setTheme(theme) {
+    this.settings.theme = theme;
+    this.applyTheme(theme);
+  }
+
+  applyTheme(theme) {
+    if (theme === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = theme;
+    const ui = THEME_UI[theme];
+    const button = document.getElementById("yh-theme");
+    button.querySelector("use").setAttribute("href", `#yh-i-${ui.icon}`);
+    button.querySelector(".yh-theme-label").textContent = ui.label;
+    button.setAttribute("aria-label", ui.aria);
+  }
+
   bindChrome() {
     TABS.forEach((id, i) => {
       const tab = document.getElementById(`yh-tab-${id}`);
@@ -557,20 +580,9 @@ class App {
       this.validate();
     });
 
-    const themeButton = document.getElementById("yh-theme");
-    const applyTheme = (theme) => {
-      if (theme === "system") delete document.documentElement.dataset.theme;
-      else document.documentElement.dataset.theme = theme;
-      const ui = THEME_UI[theme];
-      themeButton.querySelector("use").setAttribute("href", `#yh-i-${ui.icon}`);
-      themeButton.querySelector(".yh-theme-label").textContent = ui.label;
-      themeButton.setAttribute("aria-label", ui.aria);
-    };
-    applyTheme(this.settings.theme);
-    themeButton.addEventListener("click", () => {
-      const next = THEMES[(THEMES.indexOf(this.settings.theme) + 1) % THEMES.length];
-      this.settings.theme = next;
-      applyTheme(next);
+    this.applyTheme(this.settings.theme);
+    document.getElementById("yh-theme").addEventListener("click", () => {
+      this.setTheme(THEMES[(THEMES.indexOf(this.settings.theme) + 1) % THEMES.length]);
     });
 
     // The brand hippo opens About. Esc and Close dismiss it natively; a click
@@ -594,7 +606,7 @@ if (!window.jQuery) {
 }
 
 if (window.jQuery) {
-  new App();
+  installHippoViewer(new App());
 } else {
   const status = document.getElementById("yh-status");
   status.textContent = "YamlHippo could not load jQuery, so it cannot start. Check that vendor/jquery.min.js is being served.";

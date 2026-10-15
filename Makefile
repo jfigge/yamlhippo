@@ -7,8 +7,8 @@
 # Recipes stick to POSIX sh and to what GNU make 3.81 (the one macOS ships)
 # understands, so every target runs unchanged on macOS and Linux.
 #
-# YamlHippo has no desktop build of its own: the herd's shared desktop app,
-# in the hippoherd repository, hosts it. See `site` below.
+# YamlHippo has no desktop build of its own: ViewHippo, the herd's shared
+# desktop app in the hippoherd repository, hosts it. See `site` below.
 
 WORKSPACE := $(realpath $(dir $(realpath $(firstword $(MAKEFILE_LIST)))))
 SRC_DIR   := $(WORKSPACE)/src
@@ -120,8 +120,10 @@ screenshots: node_modules
 # (HIPPOHERD_PAGE, above), and `check` runs first so a red build never reaches
 # the site. Commit and push in hippoherd afterwards; its CI deploys on push.
 #
-# The herd's desktop app: see HippoHerd's brief. Its integration step is
-# still to be agreed, and goes here.
+# The same copy is what ViewHippo, the herd's desktop app (built in
+# hippoherd), ships: it packages website/yamlhippo/ minus about/, and drives
+# the page through window.hippoViewer (src/js/viewhippo.js). So this one step
+# publishes to the site and to the app; there is no second copy to make.
 site: check dist
 	@test -d "$(HIPPOHERD)/website" || { echo "No hippoherd checkout at $(HIPPOHERD) — set HIPPOHERD=…"; exit 1; }
 	mkdir -p "$(HIPPOHERD)/website/yamlhippo"

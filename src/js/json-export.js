@@ -24,7 +24,8 @@
  * honest about it. toJson() writes the document and returns, beside the
  * text, the list of everything that did not survive:
  *
- *   alias        an alias is copied out in full (JSON has no references)
+ *   anchor       an &anchor's name is dropped (JSON has no references)
+ *   alias        an alias is copied out in full
  *   recursive    an alias inside its own anchor: written as null
  *   tag          a tag is dropped (JSON has no tags) — !Ref, !!set …
  *   key          a key that is not a string becomes one (1 → "1")
@@ -73,12 +74,14 @@ export function lossiness(node, entry = null) {
 /**
  * Write one document as JSON.
  * @param doc      a document from parse() ({ ast }) or a node
- * @param options  { indent: "  " | "    " | "" (minified), comments: how many the
- *                   source had, documents: how many the stream had }
+ * @param options  { indent: "  " | "    " | "" (minified),
+ *                   comments: the document's comments (or just how many),
+ *                   documents: how many the stream had,
+ *                   restAt: where the documents not written start }
  * @returns {{ text, dropped: [{ kind, count, example, at }], budgetExceeded }}
  *   `at` is the first place it happened ({ line, column, offset }).
  */
-export function toJson(doc, { indent = "  ", comments = 0, documents = 1 } = {}) {
+export function toJson(doc, { indent = "  ", comments = 0, documents = 1, restAt = null } = {}) {
   const root = doc.ast ?? doc;
   const notes = new Map();
   const note = (kind, example, at) => {
@@ -116,6 +119,7 @@ export function toJson(doc, { indent = "  ", comments = 0, documents = 1 } = {})
       continue;
     }
     if (node.tag && !HARMLESS_TAGS.has(node.tag.full)) note("tag", node.tag.name, node.tag.token);
+    if (node.anchor !== undefined && expanding.size === 0 && source === node) note("anchor", `&${node.anchor}`, node.anchorToken);
 
     switch (node.kind) {
       case "object": {
@@ -160,11 +164,12 @@ export function toJson(doc, { indent = "  ", comments = 0, documents = 1 } = {})
     }
   }
 
-  if (comments > 0) {
-    notes.set("comment", { kind: "comment", count: comments, example: null, at: null });
+  const commentCount = Array.isArray(comments) ? comments.length : comments;
+  if (commentCount > 0) {
+    notes.set("comment", { kind: "comment", count: commentCount, example: null, at: Array.isArray(comments) ? comments[0] : null });
   }
   if (documents > 1) {
-    notes.set("documents", { kind: "documents", count: documents, example: null, at: null });
+    notes.set("documents", { kind: "documents", count: documents, example: null, at: restAt });
   }
   const text = indent === "" ? minify(out.value) : format(out.value, { indent });
   return { text, dropped: [...notes.values()], budgetExceeded };
@@ -186,6 +191,7 @@ function jsonKey(entry, note) {
 /** One line per kind of loss, for the notice beside the converted text. */
 export function describeDropped(dropped, { documents = 1, current = 1 } = {}) {
   const say = {
+    anchor: (n) => `${n.count === 1 ? "an anchor was" : `${n.count} anchors were`} dropped (${n.example}${n.count > 1 ? ", …" : ""})`,
     alias: (n) => `${n.count === 1 ? "an alias was" : `${n.count} aliases were`} copied out in full (${n.example}${n.count > 1 ? ", …" : ""})`,
     recursive: (n) => `${n.count === 1 ? "a recursive alias" : `${n.count} recursive aliases`} became null`,
     tag: (n) => `${n.count === 1 ? "a tag was" : `${n.count} tags were`} dropped (${n.example}${n.count > 1 ? ", …" : ""})`,

@@ -57,9 +57,11 @@ const INDICATOR_START = new Set([..."-?:,[]{}#&*!|>'\"%@`"]);
  * @param input   the result of parse() — { documents, comments } — or a node
  * @param options { indent: 2 | 4, comments: true to keep them (default),
  *                  flow: false to write every collection in block style — one
- *                  entry per line, which is what the Diff tab aligns on }
+ *                  entry per line, which is what the Diff tab aligns on,
+ *                  plain: true to drop the quotes from every string that reads
+ *                  the same without them — JSON converted to YAML }
  */
-export function emitYaml(input, { indent = 2, comments = true, flow = true } = {}) {
+export function emitYaml(input, { indent = 2, comments = true, flow = true, plain = false } = {}) {
   const docs = input.documents ?? [{ ast: input, start: input.start ?? null }];
   const all = comments && input.comments ? input.comments : [];
   const out = [];
@@ -78,7 +80,7 @@ export function emitYaml(input, { indent = 2, comments = true, flow = true } = {
     if (docs.length > 1 || doc.explicitStart || directives) out.push("---");
     const until = next?.start?.offset ?? Infinity;
     const lines = [];
-    ci = writeDocument(doc.ast, lines, { step: indent, comments: all, ci, until, keepFlow: flow });
+    ci = writeDocument(doc.ast, lines, { step: indent, comments: all, ci, until, keepFlow: flow, plain });
     out.push(...lines);
   });
   while (ci < all.length) out.push(`#${all[ci++].text}`);
@@ -93,7 +95,7 @@ function pad(n) {
  * Write one document's root into `lines`. Returns the index of the first
  * comment not yet written.
  */
-function writeDocument(root, lines, { step, comments, ci, until, keepFlow }) {
+function writeDocument(root, lines, { step, comments, ci, until, keepFlow, plain }) {
   if (!root) return ci;
 
   const flush = (before, indentation) => {
@@ -166,7 +168,8 @@ function writeDocument(root, lines, { step, comments, ci, until, keepFlow }) {
       if (node.style === "literal" || node.style === "folded") {
         writeBlockScalar(lines, node, task, props, step, flush);
       } else {
-        inline(lines, lead, type, join(props, scalarText(node, false)));
+        const text = plain && node.kind === "string" && !node.tag && plainSafe(node.value) ? node.value : scalarText(node, false);
+        inline(lines, lead, type, join(props, text));
       }
       continue;
     }

@@ -88,8 +88,16 @@ hippoherd's CI deploys on every push to `main`. The page at
 `/yamlhippo/about/` is hippoherd's, generated from YamlHippo's entry in its
 `content/hippos.mjs`, so `make site` copies around it and never deletes it.
 
-YamlHippo has no desktop build of its own: the herd's shared desktop app, in
-the hippoherd repository, hosts it alongside JsonHippo.
+YamlHippo has no desktop build of its own: **ViewHippo**, the herd's shared
+desktop app in the hippoherd repository, hosts it alongside JsonHippo. It
+packages the same `website/yamlhippo/` that `make site` writes (minus
+`about/`), so publishing to the site publishes to the app too. ViewHippo
+drives the page through `window.hippoViewer` (`src/js/viewhippo.js`):
+`load`, `getText`, `setTheme`, and `exportAs("yaml" | "json")` — YamlHippo is
+where the app's JSON ↔ YAML conversion happens, and `exportAs("json")` lists
+what did not survive (anchors and aliases, comments, documents after the
+first, non-string keys, custom tags). The page needs no network: jQuery falls
+back to the bundled copy, and there are no fonts or requests to fetch.
 
 ## How it is built
 
@@ -117,6 +125,7 @@ src/
   css/guide.css           the user guide's layout
   js/
     app.js                wires the widgets together; owns the current parse
+    viewhippo.js          window.hippoViewer: the API the ViewHippo desktop app uses
     parser/
       scanner.js          character-by-character scanner: the indentation
                           stack, simple keys, every scalar style; positions on every token
@@ -164,7 +173,8 @@ src/
 test/
   *.test.js               scanner, parser, parser errors, emitter, JSON export,
                           smart paste, lint, catalogue, tree search, schema,
-                          diff, diff alignment, diff session, the YAML test suite
+                          diff, diff alignment, diff session, the ViewHippo API,
+                          the YAML test suite
   fixtures/valid/         valid YAML (compared against the yaml package)
   fixtures/json-valid/    valid JSON (compared against JSON.parse: JSON is YAML)
   fixtures/invalid/       samples per error code; positions in invalid-expected.json

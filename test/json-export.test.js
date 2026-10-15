@@ -44,13 +44,19 @@ describe("toJson", () => {
   test("aliases are copied out, and the copy is reported", () => {
     const { text, dropped } = json("a: &x [1, 2]\nb: *x\nc: *x\n", { indent: "" });
     assert.equal(text, '{"a":[1,2],"b":[1,2],"c":[1,2]}');
-    assert.deepEqual(dropped, [{ kind: "alias", count: 2, example: "*x", at: { line: 2, column: 4, offset: 16 } }]);
+    assert.deepEqual(dropped, [
+      { kind: "anchor", count: 1, example: "&x", at: { line: 1, column: 4, offset: 3, endOffset: 5 } },
+      { kind: "alias", count: 2, example: "*x", at: { line: 2, column: 4, offset: 16 } },
+    ]);
   });
 
   test("a recursive alias becomes null", () => {
     const { text, dropped } = json("&a [1, *a]", { indent: "" });
     assert.equal(text, "[1,null]");
-    assert.equal(dropped[0].kind, "recursive");
+    assert.deepEqual(
+      dropped.map((d) => d.kind),
+      ["anchor", "recursive"],
+    );
   });
 
   test("tags, non-string keys, .inf and comments are reported", () => {
