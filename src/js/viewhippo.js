@@ -98,8 +98,7 @@ export function exportText(text, format, { indent = 2 } = {}) {
 
 /**
  * The API over an app with load(text, name) → Promise, a `text` getter, an
- * `indent` getter and setTheme(theme)
- * and showAbout().
+ * `indent` getter, setTheme(theme) and showAbout().
  */
 export function createHippoViewer(app) {
   return {

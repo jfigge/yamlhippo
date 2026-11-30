@@ -175,6 +175,8 @@ class App {
     this.validateSoon = debounce(() => this.validate(), TYPING_DEBOUNCE_MS);
     this.bindChrome();
     this.status.idle();
+    // Open on the tab last used. Diff is never remembered: it starts empty.
+    this.switchTab(this.settings.tab);
   }
 
   get indent() {
@@ -466,6 +468,7 @@ class App {
     }
 
     this.tab = name;
+    this.settings.tab = name; // ignored for Diff, which is not remembered
     for (const id of TABS) {
       const on = id === name;
       const tab = document.getElementById(`yh-tab-${id}`);
