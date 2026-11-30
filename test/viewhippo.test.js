@@ -19,7 +19,7 @@
 
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { FORMATS, createHippoViewer, exportText, installHippoViewer } from "../src/js/viewhippo.js";
+import { FORMATS, createHippoViewer, exportText, installHippoViewer, textChanged } from "../src/js/viewhippo.js";
 
 describe("exportAs", () => {
   test('"yaml": block-style YAML, so JSON loaded here comes out as YAML', () => {
@@ -68,12 +68,13 @@ describe("exportAs", () => {
 
 describe("window.hippoViewer", () => {
   const fakeApp = () => {
-    const app = { text: "", indent: 2, theme: "system", loads: [] };
+    const app = { text: "", indent: 2, theme: "system", loads: [], abouts: 0 };
     app.load = async (text, name) => {
       app.loads.push(name);
       app.text = text;
     };
     app.setTheme = (t) => (app.theme = t);
+    app.showAbout = () => app.abouts++;
     return app;
   };
 
@@ -100,6 +101,12 @@ describe("window.hippoViewer", () => {
     assert.throws(() => viewer.setTheme("purple"), /Unknown theme/);
   });
 
+  test("showAbout opens the app's About, and returns nothing to clone", () => {
+    const app = fakeApp();
+    assert.equal(createHippoViewer(app).showAbout(), undefined);
+    assert.equal(app.abouts, 1);
+  });
+
   test("installed on the target, then hippoviewer-ready", () => {
     const target = new EventTarget();
     let ready = false;
@@ -115,5 +122,20 @@ describe("window.hippoViewer", () => {
     await viewer.load("a: &x [1]\nb: *x\n");
     const out = viewer.exportAs("json");
     assert.deepEqual(structuredClone(out), out);
+  });
+});
+
+describe("textChanged", () => {
+  test("tells ViewHippo's bridge, when there is one", () => {
+    let calls = 0;
+    textChanged({ changed: () => calls++ });
+    textChanged({ changed: () => calls++ });
+    assert.equal(calls, 2);
+  });
+
+  test("does nothing without one: a browser tab, or an older ViewHippo", () => {
+    assert.doesNotThrow(() => textChanged(undefined));
+    assert.doesNotThrow(() => textChanged({}));
+    assert.doesNotThrow(() => textChanged());
   });
 });
