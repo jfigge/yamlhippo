@@ -10,13 +10,13 @@
        or style, so the same strict policy applies. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="The YamlHippo user guide: smart paste, reading an error, warnings for values other parsers read differently, the tree, custom tags and the Types tab, JSON Schema inference, comparing two documents, keyboard shortcuts and the error reference.">
+  <meta name="description" content="The Yaml Hippo user guide: smart paste, reading an error, warnings for values other parsers read differently, the tree, custom tags and the Types tab, JSON Schema inference, comparing two documents, keyboard shortcuts and the error reference.">
   <meta name="color-scheme" content="light dark">
-  <title>User guide — YamlHippo</title>
+  <title>User guide — Yaml Hippo</title>
   <link rel="canonical" href="https://hippoherd.com/yamlhippo/docs/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Hippo Herd">
-  <meta property="og:title" content="YamlHippo — user guide">
+  <meta property="og:title" content="Yaml Hippo — user guide">
   <meta property="og:description" content="Smart paste, reading an error, warnings, the tree, custom tags, JSON Schema inference, Diff, keyboard shortcuts and every error code.">
   <meta property="og:url" content="https://hippoherd.com/yamlhippo/docs/">
   <meta name="twitter:card" content="summary">
@@ -35,15 +35,15 @@
 </svg>
 
 <header class="yh-header">
-  <a class="yh-brand" href="../" title="Open YamlHippo">
+  <a class="yh-brand" href="../" title="Open Yaml Hippo">
     <img class="yh-logo" src="../img/yamlhippo.svg" width="28" height="28" alt="">
-    <span class="yh-name">YamlHippo</span>
+    <span class="yh-name">Yaml Hippo</span>
   </a>
   <span class="yh-tagline">User guide</span>
   <nav class="yh-header-actions" aria-label="Elsewhere">
     <a class="yh-btn yh-btn--ghost" href="../">
       <svg class="yh-icon" aria-hidden="true"><use href="#yh-i-open-app"/></svg>
-      <span>Open YamlHippo</span>
+      <span>Open Yaml Hippo</span>
     </a>
     <a class="yh-btn yh-btn--ghost" href="https://hippoherd.com/" title="Hippo Herd">
       <svg class="yh-icon" aria-hidden="true"><use href="#yh-i-home"/></svg>
@@ -83,9 +83,9 @@
 
 <main class="yh-guide-body">
 
-<h1>YamlHippo user guide</h1>
+<h1>Yaml Hippo user guide</h1>
 
-<p>YamlHippo is a YAML viewer that tells you exactly where it broke. Paste YAML
+<p>Yaml Hippo is a YAML viewer that tells you exactly where it broke. Paste YAML
 into the <strong>Text</strong> tab and it is checked as you go; <strong>Tree</strong> shows it as
 a tree you can filter; <strong>Types</strong> gives a reference for every custom tag in it;
 <strong>Schema</strong> shows a <strong>JSON Schema</strong> that describes it; <strong>Diff</strong>
@@ -95,7 +95,7 @@ compares two documents side by side.</p>
 for the values another YAML parser would read differently. Everything happens in your
 browser: nothing you paste or load is uploaded anywhere.</p>
 
-<p>YamlHippo opens on the tab you used last — Tree, Text, Types or Schema. Diff starts
+<p>Yaml Hippo opens on the tab you used last — Tree, Text, Types or Schema. Diff starts
 empty, so it is never the one it opens on.</p>
 
 <!-- ─────────────────────────────────────────────────────────────────────── -->
@@ -111,7 +111,7 @@ empty, so it is never the one it opens on.</p>
     see broken YAML to fix it.</li>
 </ul>
 
-<p>YamlHippo checks the text when you paste, when you press Format, and 400&nbsp;ms
+<p>Yaml Hippo checks the text when you paste, when you press Format, and 400&nbsp;ms
 after you stop typing. Above 5&nbsp;MB it stops checking while you type, because the
 text area itself slows down at that size; the status bar offers <strong>Validate
 now</strong> instead.</p>
@@ -122,7 +122,7 @@ now</strong> instead.</p>
 <h2 id="smart-paste">Smart paste: tabs, indentation, curly quotes</h2>
 
 <p>YAML's structure is its whitespace, and whitespace is what a clipboard damages.
-When you paste over the whole text, YamlHippo repairs:</p>
+When you paste over the whole text, Yaml Hippo repairs:</p>
 
 <ul>
   <li><strong>Tabs</strong> in the indentation, which YAML forbids. Each one becomes one level
@@ -158,7 +158,7 @@ edits away.</p>
 <h2 id="reading-an-error">Reading an error</h2>
 
 <p>When the YAML is invalid the status bar says exactly where and why. Most YAML
-errors are indentation errors, and YamlHippo says so in those words:</p>
+errors are indentation errors, and Yaml Hippo says so in those words:</p>
 
 <pre><code>Line 7, col 1: indented 7 spaces but siblings use 6 (in $.spec.containers[0])
 This line is indented deeper than its siblings (line 5), so YAML reads it as
@@ -176,7 +176,7 @@ nothing after it.</code></pre>
   <li>The second line is a <strong>hint</strong>: a plain-English guess at the cause.</li>
 </ul>
 
-<p>YamlHippo keeps a stack of the indentation levels that are open. A line that
+<p>Yaml Hippo keeps a stack of the indentation levels that are open. A line that
 dedents to a level that is not open — between two of them — matches nothing; the
 error names the nearest level and the others, so you can see which block the line
 was meant for. A line indented <em>deeper</em> than its siblings, after a line that does
@@ -203,9 +203,9 @@ warnings.</p>
 
 <p>An <strong>error</strong> means “this is not YAML”. A <strong>warning</strong> means “this is
 YAML, but look here”. With <strong>Warnings</strong> ticked in the Text toolbar — it is,
-until you untick it — YamlHippo looks for the following.</p>
+until you untick it — Yaml Hippo looks for the following.</p>
 
-<p>Most of them are <strong>type-coercion traps</strong>. YamlHippo reads YAML by the
+<p>Most of them are <strong>type-coercion traps</strong>. Yaml Hippo reads YAML by the
 YAML&nbsp;1.2 rules, where <code>no</code> is a string. But much of the world's YAML is read
 by YAML&nbsp;1.1 parsers (PyYAML, Go's yaml.v2, many config loaders), where
 <code>no</code> is <code>false</code>. A value whose meaning depends on the parser is a bug
@@ -343,7 +343,7 @@ the tree is back exactly as it was.</p>
 <h2 id="tags">Custom tags and the Types tab</h2>
 
 <p>A custom tag — <code>!Person</code>, <code>!Ref</code>, CloudFormation's <code>!Sub</code> —
-names a type the document's reader knows and YAML does not. YamlHippo keeps every
+names a type the document's reader knows and YAML does not. Yaml Hippo keeps every
 tag on its node and does not act on it, but makes them easy to follow:</p>
 
 <ul>
@@ -355,7 +355,7 @@ tag on its node and does not act on it, but makes them easy to follow:</p>
 
 <p>The <strong>Types</strong> tab is a reference for every custom tag, worked out from all its
 uses in every document of the file. Nothing declares what a <code>!Person</code> has in
-it, so YamlHippo reads every <code>!Person</code> and unions them:</p>
+it, so Yaml Hippo reads every <code>!Person</code> and unions them:</p>
 
 <ul>
   <li>what the tag goes on — a mapping, a list or a single value;</li>
@@ -497,7 +497,7 @@ Moving back to Off restores its original order, unless you have edited it.</p>
 <h2 id="find">Find and replace</h2>
 
 <p><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>F</kbd> opens a bar at the bottom of the page (in
-ViewHippo these are in the <strong>Edit</strong> menu too). It finds as you type, starting
+View Hippo these are in the <strong>Edit</strong> menu too). It finds as you type, starting
 from the cursor, marks every match, and says which one you are at. It searches the
 <strong>Text</strong> tab, <strong>Types</strong> and <strong>Schema</strong> (both read only) and whichever <strong>Diff</strong> pane you last used. On the <strong>Tree</strong> tab, Find is the
 <a href="#filter">filter</a>.</p>
@@ -527,7 +527,7 @@ notice above it.</p>
 <section aria-labelledby="disk">
 <h2 id="disk">When the file changes on disk</h2>
 
-<p>In ViewHippo, a file you have open is watched. If another program changes it,
+<p>In View Hippo, a file you have open is watched. If another program changes it,
 a notice appears above the tabs. Nothing changes until you choose:</p>
 
 <ul>
@@ -555,7 +555,7 @@ says so, and Save puts it back.</p>
 <section aria-labelledby="yaml">
 <h2 id="yaml">Which YAML</h2>
 
-<p>YamlHippo reads <strong>YAML 1.2</strong> with its core schema, and is checked against the
+<p>Yaml Hippo reads <strong>YAML 1.2</strong> with its core schema, and is checked against the
 official YAML test suite. Unquoted values are typed by these rules only:</p>
 
 <div class="yh-guide-table">
@@ -624,14 +624,14 @@ cycles <strong>System → Light → Dark</strong>, and the choice is remembered 
 follows it too.</p>
 
 <p>Clicking the hippo at the top left opens <strong>About</strong>. <strong>Support
-YamlHippo…</strong> there opens GitHub Sponsors, for anyone who wants to chip in.</p>
+Yaml Hippo…</strong> there opens GitHub Sponsors, for anyone who wants to chip in.</p>
 </section>
 
 <!-- ─────────────────────────────────────────────────────────────────────── -->
 <section aria-labelledby="error-reference">
 <h2 id="error-reference">Error reference</h2>
 
-<p>Every error YamlHippo reports, with an example that causes it and how to fix it.</p>
+<p>Every error Yaml Hippo reports, with an example that causes it and how to fix it.</p>
 
 <div class="yh-guide-table">
 <table>
