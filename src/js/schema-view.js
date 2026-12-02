@@ -36,6 +36,7 @@
 import { inferSchema, MAX_SCHEMA_DEPTH } from "./schema/infer.js";
 import { format } from "./formatter.js";
 import { emitYaml } from "./yaml-emitter.js";
+import { TextareaTarget } from "./find-textarea.js";
 import { copyText, flashButton, formatCount } from "./util.js";
 
 export class SchemaView {
@@ -62,6 +63,7 @@ export class SchemaView {
     this.required = panel.querySelector("#yh-schema-required");
     this.formatSelect = panel.querySelector("#yh-schema-format");
 
+    this.find = new TextareaTarget(this.output);
     this.source = null; // { ast, draft, required, indent, as } the shown schema was inferred from
     this.lineCount = 1;
     this.renderQueued = false;

@@ -63,10 +63,18 @@ import { TypesView } from "./types-view.js";
 import { SchemaView } from "./schema-view.js";
 import { DiffView, fixNotice } from "./diff-view.js";
 import { WarningsView } from "./warnings-view.js";
-import { installHippoViewer, textChanged } from "./viewhippo.js";
+import { diskHost, installHippoViewer, textChanged } from "./viewhippo.js";
+import { DomTarget } from "./find-dom.js";
+import { FindBar, bindFindKeys } from "./find-bar.js";
+import { DiskBanner } from "./disk-banner.js";
+import { DiskState } from "./disk/disk-state.js";
+import { mergeText } from "./disk/merge-text.js";
 import { copyText, debounce, nextFrame, plural, utf8Length } from "./util.js";
 
 const TYPING_DEBOUNCE_MS = 400;
+
+/** Quiet time after an edit before what the changed-on-disk banner offers is worked out again. */
+const DISK_DEBOUNCE_MS = 400;
 
 /** Above this many characters, typing does not trigger validation. */
 const LIVE_LIMIT = 5 * 1024 * 1024;
@@ -136,6 +144,11 @@ class App {
     this.diffView = new DiffView(document.getElementById("yh-panel-diff"), {
       status: this.status,
       settings: this.settings,
+      onChange: () => {
+        textChanged();
+        this.find.changed();
+        this.diskSoon();
+      },
     });
 
     this.schemaView = new SchemaView(document.getElementById("yh-panel-schema"), {
@@ -173,6 +186,8 @@ class App {
     this.typesView.showEmpty();
 
     this.validateSoon = debounce(() => this.validate(), TYPING_DEBOUNCE_MS);
+    this.bindFind();
+    this.bindDisk();
     this.bindChrome();
     this.status.idle();
     // Open on the tab last used. Diff is never remembered: it starts empty.
@@ -188,6 +203,8 @@ class App {
   onEdit(text, paste) {
     this.version++;
     textChanged();
+    this.find.changed();
+    this.diskSoon();
     // Typing invalidates Undo: restoring the pre-fix text would throw the
     // edits away without saying so.
     if (this.fixOriginal !== null && !paste) this.dropUndo();
@@ -264,21 +281,116 @@ class App {
   /** Open a document: the file button, and ViewHippo's load (viewhippo.js). */
   load(text, name) {
     this.dropUndo();
+    this.disk.reset();
     this.replaceText(text);
+    // Diff shows it already; Text and Tree do once they are gone back to.
+    if (this.tab === "diff") return null;
     return this.validate({ label: name });
   }
 
-  /** The current text, exactly as it would be saved. */
+  /** The current text, exactly as it would be saved: in Diff, the Left pane's. */
   get text() {
-    return this.textView.text;
+    return this.tab === "diff" ? this.diffView.document : this.textView.text;
   }
 
   /** Set the text from code (not typing). Keeps the Undo notice. */
-  replaceText(text) {
+  replaceText(text, { keepPlace = false } = {}) {
     this.validateSoon.cancel();
     this.version++;
-    this.textView.setText(text);
+    this.textView.setText(text, { keepPlace });
+    // Diff shows the document too, in its Left pane.
+    if (this.tab === "diff") this.diffView.enter(text);
     textChanged();
+    this.find.changed();
+    this.diskSoon();
+  }
+
+  // ── Find and Replace (find-bar.js) ───────────────────────────────────────
+
+  bindFind() {
+    this.diffSide = "left"; // the Diff pane last used
+    for (const [side, pane] of Object.entries(this.diffView.panes)) {
+      pane.input.addEventListener("focus", () => {
+        if (this.diffSide === side) return;
+        this.diffSide = side;
+        this.find.retarget();
+      });
+    }
+    this.typesFind = new DomTarget(document.querySelector(".yh-types"), {
+      onChange: () => {
+        if (this.tab === "types") this.find.changed();
+      },
+    });
+    this.find = new FindBar(document.getElementById("yh-find"), { target: () => this.findTarget() });
+    bindFindKeys(this.find, (command) => this.findCommand(command), { hosted: Boolean(globalThis.viewHippoHost) });
+  }
+
+  /** What Find looks in: the text the tab shows. The tree has its filter instead. */
+  findTarget() {
+    switch (this.tab) {
+      case "text":
+        return this.textView.find;
+      case "schema":
+        return this.schemaView.find;
+      case "types":
+        return this.typesFind;
+      case "diff":
+        return this.diffView.panes[this.diffSide].find;
+      default:
+        return null;
+    }
+  }
+
+  /** The Edit menu's Find commands, and the keys for them: "find", "next", "previous", "replace". */
+  findCommand(name) {
+    if (this.tab === "tree" && name !== "replace") {
+      if (name === "find" || !this.treeFilter.active) this.treeFilter.focus();
+      else this.treeFilter.step(name === "next" ? 1 : -1);
+      return;
+    }
+    // Replacing is done where the text is.
+    if (name === "replace" && !["text", "diff"].includes(this.tab)) this.switchTab("text");
+    this.find.command(name);
+  }
+
+  // ── The file changing on disk (disk/disk-state.js) ───────────────────────
+
+  bindDisk() {
+    const host = diskHost();
+    const banner = new DiskBanner(document.getElementById("yh-disk"), document.getElementById("yh-sync"), {
+      onAction: (id) => this.disk.act(id),
+    });
+    if (host.canCheck) banner.offerSync();
+    const app = this;
+    this.disk = new DiskState(
+      {
+        get text() {
+          return app.text;
+        },
+        replace: (text) => this.replaceFromDisk(text),
+        merge: mergeText,
+        show: (view) => banner.show(view),
+        canSync: (on) => banner.canSync(on),
+        compare: (disk) => {
+          // From Diff itself, Left is the document as it stands.
+          const mine = this.text;
+          this.switchTab("diff");
+          this.diffView.openCompare(mine, disk);
+        },
+        compareChanged: (disk) => this.diffView.compareChanged(disk),
+        compareEnded: () => this.diffView.endCompare(),
+      },
+      host,
+    );
+    this.diskSoon = debounce(() => this.disk.edited(), DISK_DEBOUNCE_MS);
+  }
+
+  /** A version from disk, or a merge with it: the reader's place is kept. */
+  replaceFromDisk(text) {
+    this.dropUndo();
+    this.treeView.keepOpen();
+    this.replaceText(text, { keepPlace: true });
+    if (this.tab !== "diff") this.validate();
   }
 
   /** Format from the tree, comments kept. Never changes the text when it is invalid. */
@@ -450,6 +562,7 @@ class App {
     if (r.ok) this.schemaView.show(this.currentDocument().ast);
     else if (r.error) this.schemaView.showError(r.error);
     else this.schemaView.showEmpty();
+    this.find.changed();
   }
 
   // ── Navigation between views ─────────────────────────────────────────────
@@ -459,15 +572,13 @@ class App {
     if (from === name) return;
 
     // Leaving Diff: Text and Tree carry on with the Left pane's text.
-    if (from === "diff") {
-      const left = this.diffView.leave();
-      if (left !== this.textView.text) {
-        this.dropUndo();
-        this.replaceText(left);
-      }
+    const left = from === "diff" ? this.diffView.leave() : null;
+    this.tab = name;
+    if (left !== null && left !== this.textView.text) {
+      this.dropUndo();
+      this.replaceText(left);
     }
 
-    this.tab = name;
     this.settings.tab = name; // ignored for Diff, which is not remembered
     for (const id of TABS) {
       const on = id === name;
@@ -484,6 +595,7 @@ class App {
       this.warningsView.toggle(false);
       this.validateSoon.flush();
       this.diffView.enter(this.textView.text);
+      this.find.retarget();
       return;
     }
     if (from === "diff") this.validate(); // puts the Text/Tree status back
@@ -491,6 +603,7 @@ class App {
       this.validateSoon.flush();
       this.syncView();
     }
+    this.find.retarget();
   }
 
   /** The legend, a tag chip or the Types tab: show every node with this tag. */

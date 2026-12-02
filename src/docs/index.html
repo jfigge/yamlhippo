@@ -72,6 +72,8 @@
     <li><a href="#documents">Several documents in one file</a></li>
     <li><a href="#schema">Inferring a JSON Schema</a></li>
     <li><a href="#diff">Comparing two documents</a></li>
+    <li><a href="#find">Find and replace</a></li>
+    <li><a href="#disk">When the file changes on disk</a></li>
     <li><a href="#yaml">Which YAML</a></li>
     <li><a href="#keyboard">Keyboard</a></li>
     <li><a href="#themes">Themes</a></li>
@@ -491,6 +493,65 @@ Moving back to Off restores its original order, unless you have edited it.</p>
 </section>
 
 <!-- ─────────────────────────────────────────────────────────────────────── -->
+<section aria-labelledby="find">
+<h2 id="find">Find and replace</h2>
+
+<p><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>F</kbd> opens a bar at the bottom of the page (in
+ViewHippo these are in the <strong>Edit</strong> menu too). It finds as you type, starting
+from the cursor, marks every match, and says which one you are at. It searches the
+<strong>Text</strong> tab, <strong>Types</strong> and <strong>Schema</strong> (both read only) and whichever <strong>Diff</strong> pane you last used. On the <strong>Tree</strong> tab, Find is the
+<a href="#filter">filter</a>.</p>
+
+<ul>
+  <li>The arrows, or <kbd>Enter</kbd> and <kbd>Shift</kbd>+<kbd>Enter</kbd>, go to the next
+  and previous match, round the ends. Find Next and Find Previous
+  work with the bar closed too.</li>
+  <li><strong>Cc</strong> matches case. Off, <code>port</code> also finds
+  <code>Port</code>.</li>
+  <li><strong>.*</strong> takes what you type as a regular expression (JavaScript’s), in
+  which <code>^</code> and <code>$</code> match at each line.</li>
+  <li><kbd>Esc</kbd> closes the bar, leaving the match selected.</li>
+</ul>
+
+<p><strong>Replace</strong> (<kbd>Ctrl</kbd>+<kbd>H</kbd>, or
+<kbd>⌥</kbd>+<kbd>⌘</kbd>+<kbd>F</kbd> on a Mac, or the arrow at the left of the bar) adds a second
+row: <strong>Replace</strong> changes the selected match and goes to the next,
+<strong>Replace All</strong> changes every one. With <strong>.*</strong>, the replacement
+can use <code>$1</code> and so on for the groups, <code>$&lt;name&gt;</code> for a named one,
+<code>$&amp;</code> for the match, <code>$$</code> for a dollar, and <code>\n</code> and
+<code>\t</code>. Undo takes back Replace All in one step; in a Diff pane, Undo is in the
+notice above it.</p>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────────────── -->
+<section aria-labelledby="disk">
+<h2 id="disk">When the file changes on disk</h2>
+
+<p>In ViewHippo, a file you have open is watched. If another program changes it,
+a notice appears above the tabs. Nothing changes until you choose:</p>
+
+<ul>
+  <li>With no unsaved changes: <strong>Reload</strong> shows the version on disk, keeping
+  your place; <strong>Ignore</strong> leaves things as they are.</li>
+  <li>With unsaved changes that don’t clash with it: <strong>Merge</strong> brings the
+  changes on disk into your text, which is then not saved until you save it;
+  <strong>Use Disk</strong> replaces your text; <strong>Keep Mine</strong> keeps it as it is.</li>
+  <li>When the two clash, or either isn’t valid YAML, they can’t be merged, and the notice
+  says where. <strong>Compare</strong> opens both in Diff, the version on disk on the
+  right; your document is the left pane, so settle it there.</li>
+</ul>
+
+<p>A merge is made line by line and then checked key by key: it is offered only when the
+result is valid YAML holding exactly your changes and theirs. When in doubt it is not
+offered. Comments, quoting and the order of keys are not part of that check.</p>
+
+<p>Reload, Use Disk and Merge can be undone from the notice. After Ignore, the
+<strong>Sync</strong> button beside the tabs looks at the file again and asks again. Saving
+over a change you have not settled asks first. If the file is deleted or moved, the notice
+says so, and Save puts it back.</p>
+</section>
+
+<!-- ─────────────────────────────────────────────────────────────────────── -->
 <section aria-labelledby="yaml">
 <h2 id="yaml">Which YAML</h2>
 
@@ -534,6 +595,11 @@ indented deeper than its key.</p>
     <tr><td>Text, or a Diff pane</td><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd></td><td>Format</td></tr>
     <tr><td>Tabs</td><td><kbd>←</kbd> <kbd>→</kbd></td><td>Switch between Tree, Text, Types, Schema and Diff</td></tr>
     <tr><td>Diff</td><td><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd></td><td>Previous / next difference</td></tr>
+    <tr><td>Anywhere</td><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>F</kbd></td><td>Find</td></tr>
+    <tr><td>Anywhere</td><td><kbd>F3</kbd> or <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>G</kbd></td><td>Find next (with <kbd>Shift</kbd>, previous)</td></tr>
+    <tr><td>Anywhere</td><td><kbd>Ctrl</kbd>+<kbd>H</kbd> (<kbd>⌥</kbd>+<kbd>⌘</kbd>+<kbd>F</kbd> on a Mac)</td><td>Replace</td></tr>
+    <tr><td>Find bar</td><td><kbd>Enter</kbd> / <kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Next / previous match (in Replace, <kbd>Enter</kbd> replaces)</td></tr>
+    <tr><td>Find bar</td><td><kbd>Esc</kbd></td><td>Close it</td></tr>
     <tr><td>Tree tab</td><td><kbd>/</kbd></td><td>Focus the filter</td></tr>
     <tr><td>Filter</td><td><kbd>Enter</kbd> / <kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Next / previous match</td></tr>
     <tr><td>Filter or tree</td><td><kbd>Esc</kbd></td><td>Clear the filter</td></tr>

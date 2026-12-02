@@ -45,6 +45,7 @@ Needs Python 3 (to serve the page) and Node 20.19+ (for the dev tooling).
 
 ```sh
 make serve          # http://localhost:8080
+make debug          # the same, opened in the browser and reloading as you edit
 make check          # lint + validate + test — run this before pushing
 ```
 
@@ -57,6 +58,7 @@ build step: the browser loads `src/` as it is.
 |---|---|
 | `make` / `make help` | Lists the targets |
 | `make serve` | Serves `src/` on `http://localhost:8080` with caching off, so a reload always runs the current code (`PORT=…` to change) |
+| `make debug` | `serve`, opened in the default browser, reloading the page whenever a file under `src/` changes; the YAML in the editor is kept |
 | `make test` | Unit tests: `node --test`, no framework |
 | `make lint` | ESLint over `src/js`, `test` and `scripts` |
 | `make validate` | html-validate over the app page and the user guide |
@@ -196,7 +198,9 @@ test/
 scripts/
   browser.js              minimal headless-Chrome driver (Node built-ins only)
   screenshots.js          `make screenshots`
-  serve.py                `make serve`: http.server with caching turned off
+  serve.py                `make serve`: http.server with caching turned off;
+                          `make debug`: and reloading pages as files change
+  reload.js               the script `make debug` adds to the pages it serves
 ```
 
 ### Design notes

@@ -51,6 +51,7 @@ import { emitYaml } from "./yaml-emitter.js";
 import { describeDropped, toJson } from "./json-export.js";
 
 export const FORMATS = { reads: ["yaml", "json"], writes: ["yaml", "json"] };
+export const FIND_COMMANDS = ["find", "next", "previous", "replace"];
 export const THEMES = ["system", "light", "dark"];
 
 /** Parse, or throw an Error whose message the user can act on ("Line 12, col 4: …"). */
@@ -98,7 +99,8 @@ export function exportText(text, format, { indent = 2 } = {}) {
 
 /**
  * The API over an app with load(text, name) → Promise, a `text` getter, an
- * `indent` getter, setTheme(theme) and showAbout().
+ * `indent` getter, setTheme(theme), showAbout(),
+ * findCommand(name) and the changed-on-disk state, `disk`.
  */
 export function createHippoViewer(app) {
   return {
@@ -129,6 +131,43 @@ export function createHippoViewer(app) {
     showAbout() {
       app.showAbout();
     },
+
+    /** The host's Edit menu: "find", "next", "previous" or "replace" (find-bar.js). */
+    find(command) {
+      if (!FIND_COMMANDS.includes(command)) throw new Error(`Unknown find command "${command}": use ${FIND_COMMANDS.join(", ")}.`);
+      app.findCommand(command);
+    },
+
+    /**
+     * The open file changed on disk, or went, or is settled again: see
+     * disk/disk-state.js. `message` is { rev, kind, base, text, … }.
+     */
+    diskChanged(message) {
+      app.disk.diskChanged(message);
+    },
+
+    /** For the host's Save: would what changed on disk merge with the text as it is? */
+    checkMerge(message) {
+      return app.disk.checkMerge(message);
+    },
+
+    /** For the host's Save, once asked: merge it. */
+    applyMerge(message) {
+      return app.disk.applyMerge(message);
+    },
+  };
+}
+
+/**
+ * What the changed-on-disk banner needs of ViewHippo's bridge: to say how a
+ * change was settled, and to ask for another look (the Sync button). Without
+ * the bridge nothing is ever found to have changed, and there is no Sync.
+ */
+export function diskHost(host = globalThis.viewHippoHost) {
+  return {
+    canCheck: typeof host?.checkDisk === "function",
+    diskResolved: (rev, how) => host?.diskResolved?.(rev, how),
+    checkDisk: () => host?.checkDisk?.(),
   };
 }
 

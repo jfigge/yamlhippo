@@ -42,6 +42,8 @@
  * mirror rounds exactly the way the textarea does.
  */
 
+import { lineMap, offsetMap } from "./disk/keep-place.js";
+import { TextareaTarget } from "./find-textarea.js";
 import { copyText, escapeHtml, flashButton, formatCount } from "./util.js";
 
 /** A gutter tooltip lists this many of a line's warnings, then counts the rest. */
@@ -73,6 +75,7 @@ export class TextView {
     this.notice = panel.querySelector(".yh-notice");
     this.fileInput = panel.querySelector(".yh-file");
 
+    this.find = new TextareaTarget(this.input);
     this.lineCount = 1;
     this.error = null; // { line, column, offset, endOffset, x0, x1 } currently marked
     this.warnLines = new Map(); // line → its warnings' messages
@@ -94,12 +97,31 @@ export class TextView {
   }
 
   /** Replace the whole text (Format, Fix paste, Undo, Clear, Load). */
-  setText(text) {
-    this.input.value = text;
-    this.input.scrollTop = 0;
-    this.input.scrollLeft = 0;
+  setText(text, { keepPlace = false } = {}) {
+    if (keepPlace) {
+      this.setTextInPlace(text);
+    } else {
+      this.input.value = text;
+      this.input.scrollTop = 0;
+      this.input.scrollLeft = 0;
+    }
     this.clearError();
     this.recountLines();
+  }
+
+  /** Replace the text by a version of itself: the caret and the top line stay on the same text. */
+  setTextInPlace(text) {
+    const ta = this.input;
+    const { selectionStart, selectionEnd, scrollTop, scrollLeft } = ta;
+    const before = ta.value;
+    const offset = offsetMap(before, text);
+    const rows = Math.max(0, scrollTop - this.padTop) / this.lineHeight;
+    const top = Math.floor(rows);
+    const line = lineMap(before, text)(top + 1) - 1;
+    ta.value = text;
+    ta.setSelectionRange(offset(selectionStart), offset(selectionEnd));
+    ta.scrollTop = scrollTop + (line - top) * this.lineHeight;
+    ta.scrollLeft = scrollLeft;
   }
 
   focus() {

@@ -187,6 +187,33 @@ export class PaneModel {
     return offsetOfRow(this.raw, this.rowOfLine(line)) + column;
   }
 
+  /** rawOffset(), for many offsets of the same text: a function. */
+  rawOffsets() {
+    if (!this.meta.some((m) => m.fill)) return (offset) => offset;
+    const logicalStarts = [];
+    const rawStarts = [];
+    let logical = 0;
+    let raw = 0;
+    this.raw.split("\n").forEach((line, r) => {
+      if (!this.meta[r]?.fill) {
+        logicalStarts.push(logical);
+        rawStarts.push(raw);
+        logical += line.length + 1;
+      }
+      raw += line.length + 1;
+    });
+    return (offset) => {
+      let lo = 0;
+      let hi = logicalStarts.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (logicalStarts[mid] <= offset) lo = mid;
+        else hi = mid - 1;
+      }
+      return lo < 0 || rawStarts.length === 0 ? 0 : rawStarts[lo] + offset - logicalStarts[lo];
+    };
+  }
+
   /**
    * Account for an edit the browser made to the textarea.
    *
