@@ -1,0 +1,18 @@
+[
+  { "name": "nothing changed", "base": "a\nb\n", "mine": "a\nb\n", "disk": "a\nb\n", "text": "a\nb\n" },
+  { "name": "only mine changed", "base": "a\nb\n", "mine": "a\nB\n", "disk": "a\nb\n", "text": "a\nB\n" },
+  { "name": "only disk changed", "base": "a\nb\n", "mine": "a\nb\n", "disk": "a\nB\n", "text": "a\nB\n" },
+  { "name": "both made the same change", "base": "a\nb\nc\n", "mine": "a\nX\nc\n", "disk": "a\nX\nc\n", "text": "a\nX\nc\n" },
+  { "name": "the same change, and one more each", "base": "a\nb\nc\nd\ne\nf\ng\n", "mine": "A\nb\nc\nX\ne\nf\ng\n", "disk": "a\nb\nc\nX\ne\nf\nG\n", "text": "A\nb\nc\nX\ne\nf\nG\n" },
+  { "name": "apart", "base": "a\nb\nc\n", "mine": "A\nb\nc\n", "disk": "a\nb\nC\n", "text": "A\nb\nC\n" },
+  { "name": "neighbouring lines", "base": "a\nb\nc\nd\n", "mine": "a\nB\nc\nd\n", "disk": "a\nb\nC\nd\n", "lines": [[2, 3]], "adjacent": "a\nB\nC\nd\n" },
+  { "name": "the same line", "base": "a\nb\nc\n", "mine": "a\nX\nc\n", "disk": "a\nY\nc\n", "lines": [[2, 2]], "adjacentLines": [[2, 2]] },
+  { "name": "changed here, deleted on disk", "base": "a\nb\nc\n", "mine": "a\nX\nc\n", "disk": "a\nc\n", "lines": [[2, 2]], "adjacentLines": [[2, 2]] },
+  { "name": "deleted here, changed on disk", "base": "a\nb\nc\n", "mine": "a\nc\n", "disk": "a\nX\nc\n", "lines": [[2, 1]], "adjacentLines": [[2, 1]] },
+  { "name": "both insert at the same place", "base": "a\nb\n", "mine": "a\nX\nb\n", "disk": "a\nY\nb\n", "lines": [[2, 2]], "adjacentLines": [[2, 2]] },
+  { "name": "both append", "base": "a\n", "mine": "a\nX\n", "disk": "a\nY\n", "lines": [[2, 2]], "adjacentLines": [[2, 2]] },
+  { "name": "inserted far apart", "base": "a\nb\nc\nd\n", "mine": "0\na\nb\nc\nd\n", "disk": "a\nb\nc\nd\ne\n", "text": "0\na\nb\nc\nd\ne\n" },
+  { "name": "final newline removed on disk", "base": "a\nb\nc\n", "mine": "A\nb\nc\n", "disk": "a\nb\nc", "text": "A\nb\nc" },
+  { "name": "final newline added here", "base": "a\nb\nc", "mine": "a\nb\nc\n", "disk": "A\nb\nc", "text": "A\nb\nc\n" },
+  { "name": "emptied here, changed on disk", "base": "a\nb\n", "mine": "", "disk": "a\nB\n", "lines": [[1, 0]], "adjacentLines": [[1, 0]] }
+]

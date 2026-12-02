@@ -70,7 +70,7 @@ function parseOrThrow(text) {
  */
 export function exportText(text, format, { indent = 2 } = {}) {
   if (!FORMATS.writes.includes(format)) {
-    throw new Error(`YamlHippo can't export ${format}; it writes ${FORMATS.writes.join(" and ")}.`);
+    throw new Error(`Yaml Hippo can't export ${format}; it writes ${FORMATS.writes.join(" and ")}.`);
   }
   const result = parseOrThrow(text);
   if (format === "yaml") {

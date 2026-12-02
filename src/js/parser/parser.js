@@ -372,7 +372,7 @@ class Parser {
         if (version !== null) throw this.error("BAD_DIRECTIVE", "a second %YAML directive", token);
         if (token.value[0] !== 1) {
           throw this.error("BAD_DIRECTIVE", `YAML ${token.value.join(".")} is not supported`, token, {
-            hint: "YamlHippo reads YAML 1.x (1.2 rules).",
+            hint: "Yaml Hippo reads YAML 1.x (1.2 rules).",
           });
         }
         version = token.value;

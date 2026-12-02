@@ -1,9 +1,9 @@
-# YamlHippo
+# Yaml Hippo
 
 **A YAML viewer that tells you exactly where it broke.**
 
 A single static web page for viewing, formatting and validating YAML — part of
-the [Hippo family](https://hippoherd.com), and JsonHippo's sibling: the same
+the [Hippo family](https://hippoherd.com), and Json Hippo's sibling: the same
 shape, the same tree, the same hand-written parser that reports the exact
 line and column. YAML's structure is its whitespace, so it adds what YAML
 needs:
@@ -81,14 +81,14 @@ build step: the browser loads `src/` as it is.
 - `make dist`, kept as a run artifact for a week: the exact build `make site`
   would publish.
 
-It has no release job. YamlHippo has no installers of its own. The site is
+It has no release job. Yaml Hippo has no installers of its own. The site is
 deployed by hippoherd's CI when `make site`'s copy is pushed there, and the
-desktop app is ViewHippo, released from hippoherd (see below).
+desktop app is View Hippo, released from hippoherd (see below).
 
 ## Where it runs
 
 At **[hippoherd.com/yamlhippo](https://hippoherd.com/yamlhippo/)**. The
-herd's index carries YamlHippo's card, which leads to its page,
+herd's index carries Yaml Hippo's card, which leads to its page,
 [hippoherd.com/yamlhippo/about](https://hippoherd.com/yamlhippo/about/), with
 a **Launch** button that opens the app.
 
@@ -97,19 +97,19 @@ To publish a new version:
 ```sh
 make site                       # check, then copy dist/ into ../hippoherd/website/yamlhippo/
 cd ../hippoherd
-git add -A website/yamlhippo && git commit -m "YamlHippo: …" && git push
+git add -A website/yamlhippo && git commit -m "Yaml Hippo: …" && git push
 ```
 
 hippoherd's CI deploys on every push to `main`. The page at
-`/yamlhippo/about/` is hippoherd's, generated from YamlHippo's entry in its
+`/yamlhippo/about/` is hippoherd's, generated from Yaml Hippo's entry in its
 `content/hippos.mjs`, so `make site` copies around it and never deletes it.
 
-YamlHippo has no desktop build of its own: **ViewHippo**, the herd's shared
-desktop app in the hippoherd repository, hosts it alongside JsonHippo. It
+Yaml Hippo has no desktop build of its own: **View Hippo**, the herd's shared
+desktop app in the hippoherd repository, hosts it alongside Json Hippo. It
 packages the same `website/yamlhippo/` that `make site` writes (minus
-`about/`), so publishing to the site publishes to the app too. ViewHippo
+`about/`), so publishing to the site publishes to the app too. View Hippo
 drives the page through `window.hippoViewer` (`src/js/viewhippo.js`):
-`load`, `getText`, `setTheme`, and `exportAs("yaml" | "json")` — YamlHippo is
+`load`, `getText`, `setTheme`, and `exportAs("yaml" | "json")` — Yaml Hippo is
 where the app's JSON ↔ YAML conversion happens, and `exportAs("json")` lists
 what did not survive (anchors and aliases, comments, documents after the
 first, non-string keys, custom tags). The page needs no network: jQuery falls
@@ -141,7 +141,7 @@ src/
   css/guide.css           the user guide's layout
   js/
     app.js                wires the widgets together; owns the current parse
-    viewhippo.js          window.hippoViewer: the API the ViewHippo desktop app uses
+    viewhippo.js          window.hippoViewer: the API the View Hippo desktop app uses
     parser/
       scanner.js          character-by-character scanner: the indentation
                           stack, simple keys, every scalar style; positions on every token
@@ -185,11 +185,11 @@ src/
     theme.js              applies the saved theme before first paint
     util.js
   vendor/jquery.min.js    local fallback for the CDN copy
-  img/                    the YamlHippo mark (SVG, and a 512 px PNG)
+  img/                    the Yaml Hippo mark (SVG, and a 512 px PNG)
 test/
   *.test.js               scanner, parser, parser errors, emitter, JSON export,
                           smart paste, lint, catalogue, tree search, schema,
-                          diff, diff alignment, diff session, the ViewHippo API,
+                          diff, diff alignment, diff session, the View Hippo API,
                           the YAML test suite
   fixtures/valid/         valid YAML (compared against the yaml package)
   fixtures/json-valid/    valid JSON (compared against JSON.parse: JSON is YAML)
@@ -215,9 +215,9 @@ scripts/
   machine with explicit stacks (as libyaml is), so 10,000 levels of nesting
   parse; Format, the tree search, Copy as JSON and the schema are iterative
   for the same reason.
-- **The tree has JsonHippo's shape** (`kind`, `entries` / `items`, `start` /
+- **The tree has Json Hippo's shape** (`kind`, `entries` / `items`, `start` /
   `end`), plus YAML's extras (`tag`, `anchor`, `style`, aliases), which is why
-  JsonHippo's tree view, search, schema inference and diff engine work on it
+  Json Hippo's tree view, search, schema inference and diff engine work on it
   with small changes.
 - **An alias is the anchored node itself, not a copy**, so the tree is a
   graph. Readers that need the content (schema, diff, Copy as JSON, the type
