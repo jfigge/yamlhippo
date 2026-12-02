@@ -32,6 +32,7 @@
  * with the indent and comma the document will need (PaneModel.promote()).
  */
 
+import { TextareaTarget } from "./find-textarea.js";
 import { PaneModel, rowAt, offsetOfRow } from "./diff/pane-model.js";
 
 const MARKERS = { added: "+", missing: "−", changed: "~", type: "≠" };
@@ -45,9 +46,10 @@ export class DiffPane {
    *   onCommand(name)             — a head button: format, fix, copy, clear, open, undo
    *   onScroll(top)               — keep the other pane in step
    *   indentFor(row) → string     — indentation of the aligned row in the other pane
+   *   onReplaceAll(change)        — Find's Replace All, over the whole pane
    * }
    */
-  constructor(root, { side, onEdit, onPasteWhole, onCommand, onScroll, indentFor }) {
+  constructor(root, { side, onEdit, onPasteWhole, onCommand, onScroll, indentFor, onReplaceAll }) {
     this.root = root;
     this.side = side;
     this.onEdit = onEdit;
@@ -64,6 +66,15 @@ export class DiffPane {
     this.notice = root.querySelector(".yh-pane-notice");
 
     this.model = new PaneModel("");
+    // What is found in is the text without the rows that are not part of it.
+    this.find = new TextareaTarget(this.input, {
+      rows: {
+        text: () => this.text,
+        toRaw: () => this.model.rawOffsets(),
+        toText: (offset) => this.model.logicalOffset(offset),
+      },
+      replaceAll: onReplaceAll,
+    });
     this.errorRow = -1;
     this.pending = null; // { start, type } from beforeinput
     this.renderQueued = false;
@@ -176,6 +187,10 @@ export class DiffPane {
     this.input.scrollTop = top;
   }
 
+  setTitle(title) {
+    this.root.querySelector(".yh-pane-title").textContent = title;
+  }
+
   showNotice(message, undo) {
     this.notice.querySelector(".yh-pane-notice-text").textContent = message;
     this.notice.querySelector('[data-pane="undo"]').hidden = !undo;
@@ -271,6 +286,7 @@ export class DiffPane {
   }
 
   render() {
+    this.find.schedule();
     const ta = this.input;
     const lh = this.lineHeight;
     const meta = this.model.meta;

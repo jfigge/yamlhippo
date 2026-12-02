@@ -143,6 +143,24 @@ function childCount(node) {
   return node.kind === "object" ? node.entries.length : node.kind === "array" ? node.items.length : 0;
 }
 
+/** The containers of `after` that stand where an open one of `before` stood: same keys, same positions. */
+function carryOpen(before, after, open) {
+  const out = new Set([after]);
+  const stack = [[before, after]];
+  while (stack.length > 0) {
+    const [old, now] = stack.pop();
+    if (!old || !now || old.kind !== now.kind || !isContainer(now) || !(open.has(old) || now === after)) continue;
+    out.add(now);
+    if (now.kind === "array") {
+      now.items.forEach((item, i) => stack.push([old.items[i], item]));
+    } else {
+      const byKey = new Map(old.entries.map((e) => [e.key, e.value]));
+      for (const e of now.entries) stack.push([byKey.get(e.key), e.value]);
+    }
+  }
+  return out;
+}
+
 function isContainer(node) {
   return node.kind === "object" || node.kind === "array";
 }
@@ -202,6 +220,7 @@ export class TreeView {
    *            tags — [{ name, count, color }] for the legend and the chips }
    */
   setDocument(ast, stats, warnings = [], { label = "YAML", tags = [] } = {}) {
+    const before = this.ast;
     this.ast = ast;
     this.stats = stats;
     this.rootLabel = label;
@@ -214,7 +233,10 @@ export class TreeView {
       if (list) list.push(w);
       else this.warnings.set(w.target, [w]);
     }
-    this.expanded = new Set([ast]);
+    const kept = this.keeping && before ? carryOpen(before, ast, this.saved?.expanded ?? this.expanded) : null;
+    const scrollTop = kept ? this.$wrap.scrollTop() : 0;
+    this.keeping = false;
+    this.expanded = kept ?? new Set([ast]);
     this.shown = new Map();
     this.selected = null;
     this.filter = null;
@@ -223,8 +245,13 @@ export class TreeView {
     this.$tree.prop("hidden", false);
     this.hideConfirm();
     this.render();
-    this.$wrap.scrollTop(0);
+    this.$wrap.scrollTop(scrollTop);
     this.updateDetail();
+  }
+
+  /** The next document is a version of this one: what is open stays open, and the scroll where it is. */
+  keepOpen() {
+    this.keeping = true;
   }
 
   /** Invalid input: the same error as the Text tab, never a partial tree. */

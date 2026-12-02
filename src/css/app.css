@@ -361,12 +361,58 @@ textarea {
   margin-top: 18px;
 }
 
-.yh-tabs {
+.yh-tabbar {
   display: flex;
-  gap: 2px;
+  align-items: center;
   padding: 0 10px;
   background: var(--mantle);
   border-bottom: 1px solid var(--surface-1);
+}
+
+.yh-tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.yh-sync {
+  margin-left: auto;
+}
+
+/* ── The open file changed on disk ──────────────────────────────────────── */
+
+.yh-disk {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--surface-1);
+  background: var(--diff-changed);
+  font-size: 13px;
+}
+
+.yh-disk--info {
+  background: var(--selection);
+}
+
+.yh-disk-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.yh-disk-message {
+  font-weight: 600;
+}
+
+.yh-disk-detail {
+  overflow-wrap: anywhere;
+}
+
+.yh-disk-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin-left: auto;
 }
 
 .yh-tab {
@@ -1287,6 +1333,137 @@ textarea {
   max-width: 32ch;
   color: var(--muted);
   font: 12px / 20px var(--mono);
+}
+
+/* ── Find and Replace ───────────────────────────────────────────────────── */
+
+.yh-find {
+  flex: none;
+  padding: 6px 12px;
+  border-top: 1px solid var(--surface-1);
+  background: var(--mantle);
+}
+
+.yh-find[hidden],
+.yh-find-row[hidden] {
+  display: none;
+}
+
+.yh-find-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.yh-find-row + .yh-find-row {
+  margin-top: 6px;
+}
+
+.yh-find-toggle,
+.yh-find-indent {
+  flex: none;
+  width: 28px;
+}
+
+.yh-find-toggle .yh-icon {
+  transform: rotate(-90deg);
+}
+
+.yh-find-toggle[aria-expanded="true"] .yh-icon {
+  transform: none;
+}
+
+.yh-find-label {
+  flex: none;
+  width: 68px;
+  color: var(--subtext);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.yh-find-input {
+  flex: 0 1 310px;
+  min-width: 80px;
+  padding: 4px 10px;
+  border: 1px solid var(--surface-1);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/20px var(--mono);
+}
+
+.yh-find-input:disabled {
+  opacity: 0.6;
+}
+
+.yh-find-input[aria-invalid="true"] {
+  border-color: var(--error);
+  outline-color: var(--error);
+}
+
+.yh-find-count {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--subtext);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yh-find-count[data-state="error"],
+.yh-find-count[data-state="none"] {
+  color: var(--error);
+}
+
+/* The matches, drawn behind the (transparent) textarea: the line again, unseen,
+   its matches marked. Positioned from js. */
+.yh-find-marks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.yh-find-marks[hidden] {
+  display: none;
+}
+
+.yh-find-line,
+.yh-find-box {
+  position: absolute;
+  color: transparent;
+  font: var(--code-size) / var(--code-line) var(--mono);
+  tab-size: 4;
+  white-space: pre;
+}
+
+.yh-find-mark {
+  border-radius: 2px;
+  background: var(--match);
+  color: transparent;
+}
+
+.yh-find-mark--current {
+  border-radius: 2px;
+  background: var(--match-current);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* A match of nothing: ^, say. */
+.yh-find-mark--empty {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* In what is not an editor (js/find-dom.js). */
+::highlight(find) {
+  background-color: var(--match);
+}
+
+::highlight(find-current) {
+  background-color: var(--match-current);
 }
 
 /* ── Status bar ─────────────────────────────────────────────────────────── */

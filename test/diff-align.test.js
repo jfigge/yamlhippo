@@ -175,3 +175,13 @@ describe("following the user's edits", () => {
     assert.equal(rm.lineOfRow(rm.meta.findIndex((m) => m.fill)), null);
   });
 });
+
+test("rawOffsets() is rawOffset() for every offset", () => {
+  const text = "{\n  1,\n\n  22\n}";
+  for (const column of [[1, 2, 3, 4, 5], [-1, 1, 2, 0, 0, 3, 4, -1, 5, -1]]) {
+    const model = new PaneModel();
+    assert.ok(model.layout(text, column));
+    const toRaw = model.rawOffsets();
+    for (let k = 0; k <= text.length; k++) assert.equal(toRaw(k), model.rawOffset(k), `${column} ${k}`);
+  }
+});
