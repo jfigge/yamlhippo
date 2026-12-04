@@ -62,13 +62,14 @@ build step: the browser loads `src/` as it is.
 | `make test` | Unit tests: `node --test`, no framework |
 | `make lint` | ESLint over `src/js`, `test` and `scripts` |
 | `make validate` | html-validate over the app page and the user guide |
-| `make check` | `lint` + `validate` + `test` |
+| `make check` | `lint` + `validate` + `test`, and the CHANGELOG.md format |
 | `make dist` | Copies `src/` to `dist/`, ready to publish (no bundling) |
 | `make clean` | Removes `dist/` and `build/` |
 | `make fixtures` | Writes the large generated test documents to `test/fixtures/large/` |
 | `make suite` | Runs the parser against the official [YAML test suite](https://github.com/yaml/yaml-test-suite) (fetched into `build/` on first use) |
 | `make screenshots` | Renders the mark's 512 px PNG, and drives the app in headless Chrome for screenshots in `build/screenshots/` (needs Chrome) |
 | `make site` | Publishes: runs `check`, then copies the app into a hippoherd checkout's `website/yamlhippo/` (`HIPPOHERD=…`, default `../hippoherd`) |
+| `make release VERSION=x.y.z` | Releases: `check`, then CHANGELOG.md's Unreleased lines become that version's section (`scripts/changelog.sh`), `package.json` takes the version, and the commit and tag `vx.y.z` are pushed. hippoherd.com lists the release under "What's changed" |
 | `make preview-site` | Serves a copy of the hippoherd site with this build of the app in it, before publishing |
 
 ## CI
@@ -81,7 +82,8 @@ build step: the browser loads `src/` as it is.
 - `make dist`, kept as a run artifact for a week: the exact build `make site`
   would publish.
 
-It has no release job. Yaml Hippo has no installers of its own. The site is
+It has no release job. Yaml Hippo has no installers of its own; a release is
+`make release`, a tagged commit with its CHANGELOG.md section. The site is
 deployed by hippoherd's CI when `make site`'s copy is pushed there, and the
 desktop app is View Hippo, released from hippoherd (see below).
 
