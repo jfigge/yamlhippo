@@ -1,9 +1,12 @@
 # Changelog
 
-One line per commit, newest first.
+One line per change, newest first: add it under Unreleased in the
+commit that makes the change. `make release VERSION=x.y.z` turns Unreleased
+into that version's section, and hippoherd.com shows every version from 1.0.0.
 
 ## Unreleased
 
+- `make release` moves the Unreleased lines into the version's own section
 - `make debug`: the app in the browser, reloading as `src/` changes
 - Find, Find Next, Find Previous and Replace, in ViewHippo's Edit menu and on the web: match case, regular expressions
 - In ViewHippo, a file changed on disk is noticed: Reload, Merge or Compare, with Undo and Sync
